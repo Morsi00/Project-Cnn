@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="flex-1 p-space-md md:p-space-lg max-w-[1600px] w-full mx-auto">
+<!-- Page Header -->
+<div class="mb-space-lg">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">New Inspection</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">
+            Upload an X-ray baggage image to begin AI-powered security analysis.
+          </p>
+</div>
+<!-- 12-Column Fluid Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left/Center Column (8 Columns): Upload & Active Preview -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Drag-and-Drop Upload Card -->
+<section class="bg-surface-container border-2 border-dashed border-outline-variant hover:border-primary/70 rounded-xl p-space-xl transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer group" id="drop-zone">
+<input accept=".png,.jpg,.jpeg" class="hidden" id="file-input" type="file"/>
+<div class="w-16 h-16 rounded-full bg-surface-container-high border border-outline-variant group-hover:border-primary/50 flex items-center justify-center mb-space-md transition-all duration-200">
+<span class="material-symbols-outlined text-primary" style="font-size: 32px;">cloud_upload</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">
+                Drag and drop X-ray image here
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-sm">
+                Or browse files from your device
+              </p>
+<p class="font-body-sm text-body-sm text-outline mb-space-lg">
+                Supported formats: PNG, JPG, JPEG • Maximum file size: 20 MB
+              </p>
+<button class="inline-flex items-center gap-space-sm px-5 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant hover:border-primary font-label-lg text-label-lg transition-all duration-200" id="browse-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 18px;">folder_open</span>
+<span>Browse Files</span>
+</button>
+</section>
+<!-- Active Image Preview Card -->
+<section class="bg-surface-container border border-outline-variant rounded-xl p-space-md md:p-space-lg shadow-lg hidden" id="preview-card">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary">image</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Selected X-Ray Image</h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-container/15 text-tertiary border border-tertiary/30">
+                    READY FOR ANALYSIS
+                  </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant hover:border-primary font-label-md text-label-md transition-all duration-200" id="replace-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">swap_horiz</span>
+<span>Replace Image</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-error-container/40 text-on-surface hover:text-error border border-outline-variant hover:border-error/50 font-label-md text-label-md transition-all duration-200" id="remove-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+<span>Remove Image</span>
+</button>
+</div>
+</div>
+<!-- X-Ray Viewport Frame -->
+<div class="relative rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant mb-space-md">
+<img alt="X-ray baggage scan preview" class="w-full h-72 sm:h-80 object-contain" id="preview-img">
+<div class="absolute top-3 left-3 px-2.5 py-1 rounded bg-surface-container-lowest/85 backdrop-blur-sm border border-outline-variant font-label-sm text-label-sm text-primary">
+                  RAW DUAL-ENERGY X-RAY
+                </div>
+</div>
+<!-- File Metadata Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm p-space-md rounded-lg bg-surface-container-low border border-outline-variant mb-space-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Filename</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate" id="meta-filename">-</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">File Size</span>
+<span class="font-body-md text-body-md text-on-surface font-medium" id="meta-size">-</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Dimensions</span>
+<span class="font-body-md text-body-md text-on-surface font-medium" id="meta-dims">-</span>
+</div>
+</div>
+<p class="hidden mb-space-md p-3 rounded-lg bg-error-container/25 border border-error/50 text-error font-body-sm text-body-sm" id="error-box" role="alert"></p>
+<!-- Primary Action & Helper Text -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-sm border-t border-outline-variant">
+<div class="flex items-start gap-space-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary shrink-0" style="font-size: 18px;">info</span>
+<p class="font-body-sm text-body-sm">
+                    AI will detect objects, generate segmentation masks, and classify identified items.
+                  </p>
+</div>
+<button class="inline-flex items-center justify-center gap-space-sm px-6 py-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container font-label-lg text-label-lg font-semibold shadow-md transition-all duration-200 shrink-0" id="analyze-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 20px;">psychology</span>
+<span>Analyze X-Ray Image</span>
+</button>
+</div>
+</section>
+</div>
+<!-- Right Column (4 Columns): Analysis Options -->
+<aside class="lg:col-span-4 flex flex-col gap-space-lg">
+<div class="bg-surface-container border border-outline-variant rounded-xl p-space-md md:p-space-lg">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Analysis Options</h2>
+<span class="font-label-sm text-label-sm text-primary bg-primary-container/15 px-2 py-0.5 rounded border border-primary/30">
+                  3-STAGE PIPELINE
+                </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
+                Automated multi-stage computer vision pipeline executed on every uploaded scan.
+              </p>
+<!-- 3 Conceptual AI Processing Stages -->
+<div class="flex flex-col gap-space-md">
+<!-- Stage 1 -->
+<div class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">center_focus_strong</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-primary">STAGE 01</span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface font-semibold mt-0.5">Object Detection</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                      Identify object locations, Draw bounding boxes
+                    </p>
+</div>
+</div>
+<!-- Stage 2 -->
+<div class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">layers</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-primary">STAGE 02</span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface font-semibold mt-0.5">Object Segmentation</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                      Generate pixel-level object masks
+                    </p>
+</div>
+</div>
+<!-- Stage 3 -->
+<div class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">category</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-primary">STAGE 03</span>
+</div>
+<h3 class="font-label-lg text-label-lg text-on-surface font-semibold mt-0.5">Object Classification</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                      Identify object categories and confidence scores
+                    </p>
+</div>
+</div>
+</div>
+<!-- Security Compliance Note -->
+<div class="mt-space-lg pt-space-md border-t border-outline-variant flex items-center gap-space-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary" style="font-size: 18px;">verified_user</span>
+<span class="font-body-sm text-body-sm">Images are processed and stored on the local server</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/new.js') }}"></script>{% endblock %}

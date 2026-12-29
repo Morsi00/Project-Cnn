@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+{% set btn = "inline-flex items-center gap-1 px-3 py-2 rounded-lg font-label-md text-label-md bg-surface-container-high border border-outline-variant hover:border-primary" %}
+{% set card = "bg-surface-container rounded-xl border border-outline-variant p-space-md" %}
+<main class="flex-1 p-space-md lg:p-space-lg flex flex-col gap-space-md max-w-[1600px] w-full mx-auto" data-id="{{ inspection_id }}" data-config='{{ ui_config|tojson }}'>
+  <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+    <div class="flex flex-col gap-space-sm">
+      <h1 class="font-headline-lg text-headline-lg font-bold">Inspection Results</h1>
+      <div class="flex flex-wrap gap-space-sm font-label-md text-label-md text-on-surface-variant">
+        <span>Inspection ID: BG-{{ inspection_id }}</span><span id="created"></span>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-space-sm">
+      <a class="{{ btn }}" href="/api/inspection/{{ inspection_id }}" download="BG-{{ inspection_id }}.json">Export Report</a>
+      <a class="{{ btn }}" href="/api/inspection/{{ inspection_id }}/report.png">Export Image</a>
+      <a class="{{ btn }}" href="/new">New Inspection</a>
+    </div>
+  </section>
+
+  <section class="{{ card }} flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+    <div>
+      <div class="font-headline-sm text-headline-sm" id="summary-title">Loading...</div>
+      <p class="font-body-sm text-body-sm text-on-surface-variant" id="summary-text"></p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
+      {% for key, label, color in [("total","Total Objects",""), ("Dangerous","Dangerous","text-error"), ("Suspicious","Suspicious","text-secondary"), ("Safe","Safe","text-primary")] %}
+      <div class="px-space-md py-space-sm rounded-lg border border-outline-variant {{ color }}">
+        <div class="font-label-sm text-label-sm">{{ label }}</div>
+        <div class="font-metric-md text-metric-md" id="count-{{ key }}">-</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 xl:grid-cols-10 gap-space-md items-start">
+    <section class="xl:col-span-7 {{ card }} flex flex-col gap-space-sm">
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" class="{{ btn }}" id="zoom-in">Zoom In</button>
+        <button type="button" class="{{ btn }}" id="zoom-out">Zoom Out</button>
+        <button type="button" class="{{ btn }}" id="zoom-reset">Reset View</button>
+        <button type="button" class="{{ btn }}" data-toggle=".box">Toggle Boxes</button>
+        <button type="button" class="{{ btn }}" data-toggle=".mask">Toggle Masks</button>
+        <button type="button" class="{{ btn }}" data-toggle=".tag">Toggle Labels</button>
+      </div>
+      <div class="h-[520px] overflow-auto rounded-xl bg-surface-container-lowest border border-outline-variant xray-grid-bg">
+        <svg id="viewer" class="w-full h-full" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="font-label-md text-label-md text-on-surface-variant">Zoom: <span id="zoom-readout">100%</span> • Red: Dangerous • Blue: Suspicious • Cyan: Safe</div>
+    </section>
+
+    <aside class="xl:col-span-3 flex flex-col gap-space-md">
+      <div class="{{ card }} flex flex-col gap-2">
+        <h2 class="font-headline-sm text-headline-sm">Detected Objects</h2>
+        <div class="flex flex-col gap-2" id="object-list"></div>
+      </div>
+      <div class="{{ card }} hidden flex-col gap-space-sm" id="details">
+        <h2 class="font-headline-sm text-headline-sm">Object Details</h2>
+        <img id="crop" alt="Object crop" class="h-32 object-contain rounded bg-surface-container-lowest">
+        <dl class="grid grid-cols-2 gap-1 font-body-md text-body-md" id="detail-rows"></dl>
+        <label class="font-label-sm text-label-sm" for="action">Your review</label>
+        <select id="action" class="rounded-lg bg-surface-container-low border-outline-variant">
+          <option value="">Not reviewed</option><option value="confirm">Confirm</option>
+          <option value="correct">Correct class</option><option value="reject">Reject detection</option>
+        </select>
+        <select id="correct-class" class="hidden rounded-lg bg-surface-container-low border-outline-variant">
+          {% for c in classes %}<option>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+    </aside>
+  </div>
+
+  <section class="{{ card }} flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm">Final Inspection Decision</h2>
+      <p class="font-body-sm text-body-sm text-on-surface-variant" id="decision-status">No decision saved yet</p>
+    </div>
+    <div class="flex flex-wrap gap-space-sm">
+      <button type="button" class="{{ btn }} text-tertiary" data-decision="safe">Mark as Safe</button>
+      <button type="button" class="{{ btn }} text-secondary" data-decision="manual_review">Flag for Manual Review</button>
+      <button type="button" class="{{ btn }} text-error" data-decision="security_alert">Confirm Security Alert</button>
+    </div>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/results.js') }}"></script>{% endblock %}

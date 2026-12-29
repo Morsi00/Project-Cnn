@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BagGuard AI — {{ title }}</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body data-page="{{ page }}" class="bg-surface text-on-surface antialiased">
+<div class="flex min-h-screen w-full">
+<div id="sidebar"></div>
+<div class="flex-1 flex flex-col min-w-0">
+<div id="header"></div>
+{% block content %}{% endblock %}
+</div>
+</div>
+<script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
